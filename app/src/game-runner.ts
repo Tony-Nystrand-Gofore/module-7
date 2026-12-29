@@ -1,30 +1,32 @@
-import {Game} from './game';
+import {Game, Logger} from './game';
 
 export class GameRunner {
     public static main(): void {
         this.runProgram();
     }
 
-    public static runProgram(random: () => number = Math.random) {
-        const game = new Game();
-        game.add("Chet");
-        game.add("Pat");
-        game.add("Sue");
+    public static runProgram(random: () => number = Math.random, log?: Logger): void {
+        const game = new Game(log);
+        game.add('Chet');
+        game.add('Pat');
+        game.add('Sue');
 
-        let notAWinner;
-        do {
-
-            game.roll(Math.floor(random() * 6) + 1);
-
-            if (Math.floor(random() * 10) == 7) {
-                notAWinner = game.wrongAnswer();
-            } else {
-                notAWinner = game.wasCorrectlyAnswered();
+        let hasWinner = false;
+        while (!hasWinner) {
+            const questionAsked = game.roll(Math.floor(random() * 6) + 1);
+            if (!questionAsked) {
+                continue;
             }
 
-        } while (notAWinner);
+            if (Math.floor(random() * 10) === 7) {
+                game.wrongAnswer();
+            } else {
+                hasWinner = game.wasCorrectlyAnswered();
+            }
+        }
     }
 }
 
-GameRunner.main();
-
+if (require.main === module) {
+    GameRunner.main();
+}
